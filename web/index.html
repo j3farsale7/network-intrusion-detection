@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Intrusion Detection Dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>Network Intrusion Detection</h1>
+    <p class="sub">Random forest scoring NSL-KDD test traffic, flow by flow</p>
+  </div>
+  <div class="controls">
+    <span id="mode" class="badge">connecting</span>
+    <button id="play" type="button" aria-label="Pause">Pause</button>
+    <label>Speed
+      <select id="speed">
+        <option value="10">10 flows/s</option>
+        <option value="50" selected>50 flows/s</option>
+        <option value="200">200 flows/s</option>
+        <option value="1000">1000 flows/s</option>
+      </select>
+    </label>
+    <label class="slider">Alert threshold
+      <input id="threshold" type="range" min="0.05" max="0.95" step="0.05" value="0.5">
+      <output id="threshold-value">0.50</output>
+    </label>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" aria-label="Summary">
+    <div class="kpi"><span class="label">Flows analysed</span><span id="k-flows" class="value">0</span></div>
+    <div class="kpi"><span class="label">Alerts raised</span><span id="k-alerts" class="value">0</span></div>
+    <div class="kpi"><span class="label">Detection rate</span><span id="k-dr" class="value">-</span><span class="hint">attacks flagged</span></div>
+    <div class="kpi"><span class="label">False alarm rate</span><span id="k-far" class="value">-</span><span class="hint">normal flows flagged</span></div>
+    <div class="kpi"><span class="label">Precision</span><span id="k-prec" class="value">-</span><span class="hint">alerts that are real attacks</span></div>
+    <div class="kpi"><span class="label">Scoring time</span><span id="k-lat" class="value">-</span><span id="k-lat-hint" class="hint">per batch, server side</span></div>
+  </section>
+
+  <section class="card wide">
+    <div class="card-head">
+      <h2>Traffic, last 60 seconds</h2>
+      <div class="legend"><span class="sw s-pass"></span>Passed <span class="sw s-alert"></span>Alert</div>
+    </div>
+    <svg id="traffic" class="chart" role="img" aria-label="Flows per second, passed and alerted"></svg>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="card-head">
+        <h2>Attack score distribution</h2>
+        <div class="legend"><span class="sw s-normal"></span>Truly normal <span class="sw s-attack"></span>Truly attack</div>
+      </div>
+      <svg id="hist" class="chart" role="img" aria-label="Histogram of attack scores by true label"></svg>
+      <p class="note">Flows to the right of the dashed line raise an alert. Move the threshold to trade detections for false alarms.</p>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Alerts by attack category</h2></div>
+      <svg id="cats" class="chart" role="img" aria-label="Alerts per predicted attack category"></svg>
+      <p class="note">Category is the most likely attack class for each flagged flow.</p>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Five-class confusion matrix</h2></div>
+      <table id="cm" class="cm" aria-label="Confusion matrix, rows are true class"></table>
+      <p class="note">Rows are the true class, columns the predicted class (highest probability, independent of the threshold).</p>
+    </section>
+  </div>
+
+  <section class="card wide">
+    <div class="card-head">
+      <h2>Alert feed</h2>
+      <label class="check"><input id="show-missed" type="checkbox"> also show missed attacks</label>
+    </div>
+    <div class="table-wrap">
+      <table class="feed">
+        <thead><tr>
+          <th>Flow</th><th>Protocol</th><th>Service</th><th>Flag</th>
+          <th class="num">Duration (s)</th><th class="num">Bytes out</th><th class="num">Bytes in</th>
+          <th>Predicted</th><th class="num">Score</th><th>Ground truth</th><th>Verdict</th>
+        </tr></thead>
+        <tbody id="feed"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span id="source"></span>
+  <span>NSL-KDD data set, Canadian Institute for Cybersecurity. Model and dashboard: this repository.</span>
+</footer>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

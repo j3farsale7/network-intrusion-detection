@@ -1,0 +1,19 @@
+# Downloaded data and trained models (regenerate with make data / make train)
+data/
+models/
+*.part
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Build output
+site/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
