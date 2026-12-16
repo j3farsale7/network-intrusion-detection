@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Unit, reference and server tests
+        run: make test
+      - name: Download NSL-KDD
+        run: make data
+      - name: Quick pipeline run (train, evaluate, replay export)
+        run: make quick
+      - name: Figures
+        run: make figures
+
+  bug-injection:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Every planted bug must be caught
+        run: make mutation
